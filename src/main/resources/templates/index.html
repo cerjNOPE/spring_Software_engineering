@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+  <meta charset="UTF-8">
+  <title>Учебные курсы</title>
+  <style>
+
+    /*Для хедера*/
+    .mainHeader {
+      background-color: #64C7FF;
+      padding: 15px 30px;
+      display: flex;
+      align-items: center;
+      border: 1px solid black;
+      border-radius: 50px;
+      margin: 0;
+    }
+    .mainHeader nav {
+      align-items: center;
+      display: flex;
+      gap: 20px;
+      margin: 0 auto;
+    }
+    .mainHeader nav a {
+      color: black;
+      background-color: #F2F8FD;
+      text-decoration: none;
+      padding: 10px 22px;
+      border-radius: 40px;
+      font-size: 1.1em;
+      border: 1px solid black;
+    }
+    .mainHeader nav a:hover {
+      background-color: #3498db;
+      border-color: white;
+      color: white;
+    }
+    /* для хедера */
+
+
+
+    .mainDiv {
+      border: 1px solid white;
+      margin: 0;
+      border-right-width: 30px;
+      border-left-width: 30px;
+      background-color: #D7E1E9;
+    }
+    h1 {
+      text-align: center;
+      margin-top: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 50%;
+      margin: 20px auto;
+    }
+    th, td {
+      border: 1px solid black;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #93bbf8;
+      width: 30%;
+    }
+    td {
+      background-color: #afcbf8;
+    }
+    h2 {
+      text-align: center;
+      color: black;
+    }
+  </style>
+
+<body>
+
+<header class="mainHeader">
+  <nav>
+    <a th:href="@{/}">Главная</a>
+    <a th:href="@{/teachers}">Удалить пользователя</a>
+    <a th:href="@{/teachers/new}">Добавить пользователя</a>
+    <a th:href="@{/teachers}">Редактировать пользователя</a>
+  </nav>
+</header>
+
+
+<div class="mainDiv">
+
+
+<h1>Система управления учебными курсами</h1>
+
+<h2>Преподаватели</h2>
+<table>
+  <thead>
+  <tr>
+    <th>ID преподавателя</th>
+    <th>ФИО</th>
+    <th>Email</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:if="${teachers != null && !teachers.isEmpty()}" th:each="teacher : ${teachers}">
+    <td th:text="${teacher.idTeacher}">1</td>
+    <td th:text="${teacher.fullName}">Фамилия Имя Отчество</td>
+    <td th:text="${teacher.email}">email@email.ru</td>
+  </tr>
+  </tbody>
+</table>
+
+
+<h2>Онлайн курсы</h2>
+<table>
+  <thead>
+  <tr>
+    <th>ID курса</th>
+    <th>Название курса</th>
+    <th>Преподаватель</th>
+    <th>Email преподавателя</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:if="${onlineCourses != null && !onlineCourses.isEmpty()}" th:each="course : ${onlineCourses}">
+    <td th:text="${course.idOnlineCourses}">1</td>
+    <td th:text="${course.name}">Название курса</td>
+    <td th:text="${course.teacher.fullName}">Преподаватель</td>
+    <td th:text="${course.teacher.email}">email@email.ru</td>
+  </tr>
+  </tbody>
+</table>
+</div>
+</body>

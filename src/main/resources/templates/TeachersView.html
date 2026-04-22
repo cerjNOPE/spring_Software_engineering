@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <title>Информация о преподавателе</title>
+    <style>
+        /*Для хедера*/
+        .mainHeader {
+            background-color: #64C7FF;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            border: 1px solid black;
+            border-radius: 50px;
+            margin: 0;
+        }
+        .mainHeader nav {
+            align-items: center;
+            display: flex;
+            gap: 20px;
+            margin: 0 auto;
+        }
+        .mainHeader nav a {
+            color: black;
+            background-color: #F2F8FD;
+            text-decoration: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-size: 1.1em;
+            border: 1px solid black;
+        }
+        .mainHeader nav a:hover {
+            background-color: #3498db;
+            border-color: white;
+            color: white;
+        }
+        /* для хедера */
+
+
+
+        .mainDiv {
+            border: 1px solid white;
+            margin: 0;
+            border-right-width: 30px;
+            border-left-width: 30px;
+            background-color: #D7E1E9;
+        }
+        h1 {
+            text-align: center;
+            margin-top: 0;
+        }
+        table {
+            border-collapse: collapse;
+            width: 50%;
+            margin: 20px auto;
+        }
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #93bbf8;
+            width: 30%;
+        }
+        td {
+            background-color: #afcbf8;
+        }
+        h2 {
+            text-align: center;
+            color: black;
+        }
+
+
+
+        .actions {
+            text-align: center;
+            margin-top: 20px;
+            padding-bottom: 10px;
+        }
+        .button{
+            color: black;
+            background-color: #F2F8FD;
+            text-decoration: none;
+            padding: 4px 4px;
+            border-radius: 40px;
+            font-size: 1.1em;
+            border: 1px solid black;
+        }
+        .button_del{
+            background-color: #ffe6e6;
+        }
+        .button_back{
+            background-color: #e6ffe6;
+        }
+        .button:hover {
+            background-color: #3498db;
+            border-color: white;
+            color: white;
+        }
+
+
+        .message {
+            text-align: center;
+            padding: 10px;
+            margin: 10px auto;
+            width: 50%;
+        }
+        .error {
+            color: red;
+            border: 1px solid red;
+            background-color: #ffe6e6;
+        }
+        .success {
+            color: green;
+            border: 1px solid green;
+            background-color: #e6ffe6;
+        }
+    </style>
+</head>
+<body>
+
+<header class="mainHeader">
+    <nav>
+        <a th:href="@{/}">Главная</a>
+        <a th:href="@{/teachers}">Удалить пользователя</a>
+        <a th:href="@{/teachers/new}">Добавить пользователя</a>
+        <a th:href="@{/teachers}">Редактировать пользователя</a>
+    </nav>
+</header>
+
+
+<div class="mainDiv">
+
+
+<h1>Система управления учебными курсами</h1>
+
+<h2>Просмотр преподавателя</h2>
+
+<div id="messageArea"></div>
+
+<table id="teacherInfo">
+    <tr><th>ID преподавателя</th><td id="infoId">—</td></tr>
+    <tr><th>ФИО</th><td id="infoFullName">—</td></tr>
+    <tr><th>Email</th><td id="infoEmail">—</td></tr>
+</table>
+
+    <div class="actions">
+        <a class="button" id="editBtn">Редактировать</a> |
+        <a class="button button_del" id="deleteBtn">Удалить</a> |
+        <a class="button button_back" href="/teachers">Назад к списку</a>
+    </div>
+</div>
+
+<script>
+    const API_URL = '/api/teachers';
+    const path = window.location.pathname;
+    const teacherId = path.split('/').pop();
+
+    const infoId = document.getElementById('infoId');
+    const infoFullName = document.getElementById('infoFullName');
+    const infoEmail = document.getElementById('infoEmail');
+    const editBtn = document.getElementById('editBtn');
+    const deleteBtn = document.getElementById('deleteBtn');
+
+    function showMessage(text, type) {
+        const msgDiv = document.getElementById('messageArea');
+        msgDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+        setTimeout(() => msgDiv.innerHTML = '', 3000);
+    }
+
+    async function loadTeacher() {
+        try {
+            const response = await fetch(`${API_URL}/${teacherId}`);
+            if (!response.ok) throw new Error('Преподаватель не найден');
+            const teacher = await response.json();
+            infoId.textContent = teacher.idTeacher;
+            infoFullName.textContent = teacher.fullName;
+            infoEmail.textContent = teacher.email;
+        } catch (error) {
+            showMessage('Ошибка загрузки данных преподавателя', 'error');
+            infoId.textContent = 'Ошибка';
+            infoFullName.textContent = 'Ошибка';
+            infoEmail.textContent = 'Ошибка';
+        }
+    }
+
+    editBtn.addEventListener('click', () => {
+        window.location.href = `/teachers/edit/${teacherId}`;
+    });
+
+    deleteBtn.addEventListener('click', async () => {
+        if (!confirm('Вы уверены, что хотите удалить этого преподавателя?')) return;
+        try {
+            const response = await fetch(`${API_URL}/${teacherId}`, { method: 'DELETE' });
+            if (response.status === 204) {
+                showMessage('Преподаватель успешно удалён', 'success');
+                setTimeout(() => window.location.href = '/teachers', 3000);
+            } else {
+                const errorText = await response.text();
+                showMessage(errorText || 'Ошибка при удалении', 'error');
+            }
+        } catch (error) {
+            showMessage('Ошибка сети при удалении', 'error');
+        }
+    });
+
+    loadTeacher();
+</script>
+
+
+</body>

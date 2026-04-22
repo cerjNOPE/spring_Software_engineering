@@ -1,0 +1,33 @@
+CREATE DATABASE IF NOT EXISTS `spring`;
+
+USE `spring`;
+
+
+DROP TABLE IF EXISTS `teacher`;
+CREATE TABLE `teacher` (
+  `id_teacher` int NOT NULL,
+  `full_name` varchar(255) DEFAULT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id_teacher`)
+);
+INSERT INTO `teacher` (`id_teacher`, `full_name`, `email`) VALUES
+(1, 'Сергеев Сергей Сергеевич', 'sergey@email.ru'),
+(2, 'Иванов Иван Генадьевич', 'ivan@email.ru'),
+(3, 'Фахрудинов Илья Олегович', 'ilya@email.ru');
+
+
+DROP TABLE IF EXISTS `online_courses`;
+CREATE TABLE `online_courses` (
+  `id_online_courses` int NOT NULL,
+  `name` varchar(255) DEFAULT NULL,
+  `id_teacher` int NOT NULL,
+  PRIMARY KEY (`id_online_courses`),
+  KEY `id_teacher_idx` (`id_teacher`),
+  CONSTRAINT `id_teacher` FOREIGN KEY (`id_teacher`) REFERENCES `teacher` (`id_teacher`) ON UPDATE CASCADE ON DELETE CASCADE
+);
+INSERT INTO `online_courses` (`id_online_courses`, `name`, `id_teacher`) VALUES
+(1, 'Химия', 1),
+(2, 'Физика', 3),
+(3, 'Математика', 2),
+(4, 'Изо', 1),
+(5, 'Исскуство', 3);
